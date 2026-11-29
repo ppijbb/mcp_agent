@@ -337,7 +337,7 @@ The enterprise agents provide comprehensive business automation with:
 
 ## 🔧 Requirements
 
-- Python 3.8+
+- Python 3.10+ (PEP 604 type unions used in the codebase)
 - Docker (for Python interpreter functionality)
 - OpenAI API key
 - Google API key (optional, for enhanced search capabilities)
@@ -390,7 +390,7 @@ await agent.start_monitoring("user_id")
 ### 🎮 Try It Now
 ```bash
 # Run interactive demo
-python srcs/advanced_agents/decision_agent_demo.py
+python srcs/advanced_agents/run_decision_agent.py
 
 # Or use the web interface
 streamlit run main.py

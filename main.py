@@ -414,7 +414,7 @@ def display_demo_environment_required_agents():
         1. **최소 구성**: 로컬 개발 환경 (Docker, minikube, 테스트 계정)
         2. **완전 구성**: 클라우드 계정, Kubernetes 클러스터, 모니터링 스택
         
-        자세한 내용은 [시연환경 구성 가이드](docs/DEMO_ENVIRONMENT_REQUIREMENTS.md)를 참고하세요.
+        자세한 내용은 각 Agent의 요구사항과 저장소 README.md를 참고하세요.
         
         **참고**: 일부 Agent는 모의 데이터로 기능만 시연할 수 있습니다.
         """)
