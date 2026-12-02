@@ -7,6 +7,7 @@ Uses singleton pattern to cache configuration after first load.
 """
 
 import os
+import re
 from pathlib import Path
 from typing import Dict, Any
 import yaml
@@ -15,6 +16,9 @@ from srcs.core.security.crypto import decrypt_file_content
 
 _config: AppConfig | None = None
 _config_path = Path(os.getenv("MCP_CONFIG_PATH", "configs/"))
+
+# Matches ${VAR_NAME} placeholders used throughout the YAML configuration.
+_ENV_VAR_PATTERN = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
 
 
 def load_config() -> AppConfig:
@@ -43,7 +47,10 @@ def load_config() -> AppConfig:
         print(f"Warning: Configuration files not found at path: {_config_path}")
         base_config = {}
 
-    merged_config = _deep_merge(base_config, env_config)
+    # Environment-specific config must take precedence over the base config.
+    # _deep_merge treats its first argument as the higher-priority source.
+    merged_config = _deep_merge(env_config, base_config)
+    merged_config = _expand_env_vars(merged_config)
     merged_config["environment"] = env
 
     try:
@@ -103,6 +110,31 @@ def _load_config_file(path: Path) -> Dict[str, Any]:
     return {}
 
 
+def _expand_env_vars(value: Any) -> Any:
+    """
+    Recursively replace ``${VAR_NAME}`` placeholders with environment values.
+
+    Placeholders whose environment variable is not set are left untouched so
+    that callers can decide how to handle missing optional secrets.
+
+    Args:
+        value: Configuration value (dict, list, string, or scalar)
+
+    Returns:
+        A copy of the value with environment placeholders expanded
+    """
+    if isinstance(value, dict):
+        return {key: _expand_env_vars(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_expand_env_vars(item) for item in value]
+    if isinstance(value, str):
+        return _ENV_VAR_PATTERN.sub(
+            lambda match: os.getenv(match.group(1), match.group(0)),
+            value,
+        )
+    return value
+
+
 def _deep_merge(source: Dict, destination: Dict) -> Dict:
     """
     Recursively merge two dictionaries.
@@ -130,29 +162,19 @@ def _deep_merge(source: Dict, destination: Dict) -> Dict:
 
 def _load_secrets_from_env(config: AppConfig):
     """
-    Load environment variable and update AppConfig object.
-    
+    Apply secret values from the environment to the AppConfig object.
+
     Args:
         config: AppConfig object to update
-        
+
     Note:
         - ENCRYPTION_KEY environment variable sets config.security.encryption_key
-        - ${VAR_NAME} format in config values are replaced with env values
-        - Example: GITHUB_TOKEN -> mcp_servers.github.env.GITHUB_TOKEN
-        - Example: GOOGLE_API_KEY -> mcp_servers.g-search.env.GOOGLE_API_KEY
+        - Other ${VAR_NAME} placeholders are expanded earlier, while loading
+          the raw configuration, via _expand_env_vars()
     """
     encryption_key = os.getenv("ENCRYPTION_KEY")
     if encryption_key:
         config.security.encryption_key = encryption_key
-
-    for server_name, server_config in config.mcp_servers.items():
-        for key, value in server_config.env.items():
-            # Replace ${VAR_NAME} format with environment variable values
-            if isinstance(value, str) and value.startswith("${") and value.endswith("}"):
-                env_var = value[2:-1]
-                env_value = os.getenv(env_var)
-                if env_value is not None:
-                    server_config.env[key] = env_value
 
 
 # Configuration object for use throughout the application

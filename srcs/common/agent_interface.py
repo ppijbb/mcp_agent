@@ -136,6 +136,7 @@ class BaseAgent(ABC):
             )
         finally:
             loop.close()
+            asyncio.set_event_loop(None)
 
     @abstractmethod
     def get_capabilities(self) -> List[str]:
@@ -147,6 +148,7 @@ class BaseAgent(ABC):
 
     def get_status(self) -> AgentStatus:
         """Return current agent status."""
+        return self.status
 
     def get_metadata(self) -> AgentMetadata:
         """Return agent metadata."""
@@ -181,6 +183,9 @@ class AgentRunner:
 
         try:
             result = await self.agent.execute(input_data)
+            execution_time = (datetime.now() - start_time).total_seconds()
+            if not result.execution_time:
+                result.execution_time = execution_time
             self.agent.current_result = result
             self.agent.status = AgentStatus.COMPLETED if result.success else AgentStatus.ERROR
             return result
@@ -220,3 +225,4 @@ class AgentRunner:
             )
         finally:
             loop.close()
+            asyncio.set_event_loop(None)
