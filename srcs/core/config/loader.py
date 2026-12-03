@@ -103,26 +103,25 @@ def _load_config_file(path: Path) -> Dict[str, Any]:
     return {}
 
 
-def _deep_merge(source: Dict, destination: Dict) -> Dict:
+def _deep_merge(base: Dict, override: Dict) -> Dict:
     """
-    Recursively merge two dictionaries.
-    
+    Recursively merge two dictionaries, with ``override`` taking precedence.
+
     Args:
-        source: Source dictionary (higher priority, overwrites destination)
-        destination: Destination dictionary (lower priority, merged into)
-        
+        base: Base dictionary (lower priority)
+        override: Override dictionary (higher priority, overwrites base)
+
     Returns:
-        Dict: Merged destination dictionary
-        
+        Dict: New merged dictionary
+
     Note:
-        - Source values are merged into destination
         - If both dicts have a key that is a dict type, recursively merge
-        - Otherwise source value overwrites destination value
+        - Otherwise the override value replaces the base value
     """
-    result = destination.copy()
-    for key, value in source.items():
+    result = base.copy()
+    for key, value in override.items():
         if isinstance(value, dict) and key in result and isinstance(result[key], dict):
-            result[key] = _deep_merge(value, result[key])
+            result[key] = _deep_merge(result[key], value)
         else:
             result[key] = value
     return result

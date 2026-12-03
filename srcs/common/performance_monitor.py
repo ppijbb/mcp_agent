@@ -62,7 +62,15 @@ class PerformanceMonitor:
     
     def get_all_stats(self) -> Dict[str, Any]:
         """Get performance statistics for all tracked functions."""
-        return {name: self.get_stats(name) for name in self._timings.keys()}
+        with self._lock:
+            names = list(self._timings.keys())
+
+        stats: Dict[str, Any] = {}
+        for name in names:
+            func_stats = self.get_stats(name)
+            if func_stats is not None:
+                stats[name] = func_stats
+        return stats
     
     def clear_stats(self, func_name: Optional[str] = None) -> None:
         """Clear statistics for a function or all functions."""
