@@ -43,7 +43,10 @@ def load_config() -> AppConfig:
         print(f"Warning: Configuration files not found at path: {_config_path}")
         base_config = {}
 
-    merged_config = _deep_merge(base_config, env_config)
+    # Environment-specific values must win over the shared base configuration.
+    # ``_deep_merge(source, destination)`` gives ``source`` precedence, so pass
+    # the environment config as the source and the base config as the destination.
+    merged_config = _deep_merge(env_config, base_config)
     merged_config["environment"] = env
 
     try:
@@ -145,7 +148,7 @@ def _load_secrets_from_env(config: AppConfig):
     if encryption_key:
         config.security.encryption_key = encryption_key
 
-    for server_name, server_config in config.mcp_servers.items():
+    for server_config in config.mcp_servers.values():
         for key, value in server_config.env.items():
             # Replace ${VAR_NAME} format with environment variable values
             if isinstance(value, str) and value.startswith("${") and value.endswith("}"):

@@ -6,6 +6,10 @@
 
 import importlib
 import importlib.util
+import logging
+
+logger = logging.getLogger(__name__)
+
 importlib.invalidate_caches()
 
 # HACK: mcp-agent 0.1.0과 mcp 1.x 간의 타입 호환성 문제 해결
@@ -40,7 +44,6 @@ except Exception:
     pass  # Ignore if GenAI types structure differs
 
 import asyncio
-import logging
 import json
 import os
 import sys
@@ -69,8 +72,6 @@ if _sf_adapter.exists():
         SparkleForgeA2AWrapper = None
 else:
     SparkleForgeA2AWrapper = None
-
-logger = logging.getLogger(__name__)
 
 
 def _normalize_agent_type(agent_type: Any) -> str:
