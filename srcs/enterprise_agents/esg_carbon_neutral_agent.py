@@ -5,7 +5,7 @@ from datetime import datetime
 
 from mcp_agent.app import MCPApp
 from mcp_agent.agents.agent import Agent
-from mcp_agent.workflows.orchestrator.orchestrator import Orchestrator, QualityRating
+from mcp_agent.workflows.orchestrator.orchestrator import Orchestrator
 from mcp_agent.workflows.llm.augmented_llm import RequestParams
 from srcs.common.llm.fallback_llm import create_fallback_orchestrator_llm_factory
 from mcp_agent.workflows.evaluator_optimizer.evaluator_optimizer import (
@@ -414,11 +414,11 @@ async def main():
         )
 
         # Create quality controller for ESG optimization
-        esg_quality_controller =         evaluator_llm_factory = create_fallback_orchestrator_llm_factory(
+        evaluator_llm_factory = create_fallback_orchestrator_llm_factory(
             primary_model="gemini-2.5-flash-lite",
             logger_instance=logger
         )
-        EvaluatorOptimizerLLM(
+        esg_quality_controller = EvaluatorOptimizerLLM(
             optimizer=carbon_footprint_agent,
             evaluator=esg_evaluator,
             llm_factory=evaluator_llm_factory,

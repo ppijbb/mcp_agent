@@ -11,6 +11,7 @@ Enterprise-grade HR recruitment automation system that handles:
 """
 
 import asyncio
+import logging
 import os
 from datetime import datetime
 
@@ -29,6 +30,8 @@ from srcs.common.utils import setup_agent_app
 OUTPUT_DIR = "hr_recruitment_reports"
 POSITION_NAME = "Senior Software Engineer"
 COMPANY_NAME = "TechCorp Inc."
+
+logger = logging.getLogger(__name__)
 
 
 class HRRecruitmentAgent:
@@ -377,7 +380,7 @@ class HRRecruitmentAgent:
             primary_model="gemini-2.5-flash-lite",
             logger_instance=logger
         )
-        EvaluatorOptimizerLLM(
+        agents['quality_controller'] = EvaluatorOptimizerLLM(
             optimizer=agents['job_creator'],
             evaluator=agents['hr_evaluator'],
             llm_factory=evaluator_llm_factory,

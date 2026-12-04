@@ -43,7 +43,10 @@ def load_config() -> AppConfig:
         print(f"Warning: Configuration files not found at path: {_config_path}")
         base_config = {}
 
-    merged_config = _deep_merge(base_config, env_config)
+    # Environment-specific config must override the shared base config.
+    # _deep_merge(source, destination) gives precedence to source, so pass
+    # env_config as the source and base_config as the destination.
+    merged_config = _deep_merge(env_config, base_config)
     merged_config["environment"] = env
 
     try:
